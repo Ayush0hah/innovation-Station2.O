@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiMitra - AI Smart Farming</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        :root {
+            --primary: #2E7D32;
+            --primary-dark: #1B5E20;
+            --primary-light: #4CAF50;
+            --secondary: #FF9800;
+            --danger: #F44336;
+            --warning: #FFC107;
+            --info: #2196F3;
+            --dark: #333;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            font-size: 2.5rem;
+            background: white;
+            color: var(--primary);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .logo-text h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .header-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #9C27B0, #7B1FA2);
+            color: white;
+        }
+
+        .assistant-btn {
+            background: linear-gradient(135deg, var(--info), #1976D2);
+            color: white;
+        }
+
+        .header-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Sensor Cards */
+        .sensor-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--primary);
+        }
+
+        .sensor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+        }
+
+        .sensor-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sensor-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .temp-icon { background: linear-gradient(135deg, #FF5252, #FF1744); }
+        .humidity-icon { background: linear-gradient(135deg, #2196F3, #1976D2); }
+        .soil-icon { background: linear-gradient(135deg, #795548, #5D4037); }
+        .water-icon { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+        .light-icon { background: linear-gradient(135deg, #FFC107, #FFA000); }
+        .ph-icon { background: linear-gradient(135deg, #9C27B0, #7B1FA2); }
+
+        .sensor-info h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .sensor-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .sensor-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin: 1rem 0;
+            color: var(--dark);
+        }
+
+        .sensor-unit {
+            font-size: 1.2rem;
+            color: var(--gray);
+        }
+
+        .sensor-status {
+            display: inline-block;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-optimal {
+            background: #E8F5E9;
+            color: var(--primary-dark);
+        }
+
+        .status-warning {
+            background: #FFF3E0;
+            color: #EF6C00;
+        }
+
+        .status-alert {
+            background: #FFEBEE;
+            color: var(--danger);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            transition: all 0.3s ease;
+            min-width: 180px;
+            justify-content: center;
+            color: white;
+        }
+
+        .export-btn { background: linear-gradient(135deg, #4CAF50, #2E7D32); }
+        .graph-btn { background: linear-gradient(135deg, #2196F3, #1976D2); }
+        .crop-btn { background: linear-gradient(135deg, #FF9800, #F57C00); }
+        .weather-btn { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        /* Tips Section */
+        .tips-section {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .tip-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow: hidden;
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-close {
+            font-size: 1.8rem;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255,255,255,0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        /* Voice Modal Specific */
+        .voice-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            align-items: center;
+        }
+
+        .language-select {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+        }
+
+        .record-btn {
+            background: linear-gradient(135deg, #F44336, #D32F2F);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .record-btn.listening {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        /* Enhanced Voice Control Styles */
+        .record-btn.preparing {
+            background: linear-gradient(135deg, #FF9800, #F57C00) !important;
+            animation: pulse-orange 1.5s infinite;
+        }
+        
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 152, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 152, 0, 0); }
+        }
+        
+        .voice-feedback {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1001;
+        }
+        
+        .confidence-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #2E7D32);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Chat Modal Specific */
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .chat-input-container {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 0.95rem;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .chat-send {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* Message Styles */
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.8rem 1rem;
+            border-radius: 15px;
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+        }
+
+        .assistant-message {
+            background: white;
+            border: 1px solid #e0e0e0;
+            margin-right: auto;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Graph Modal */
+        .graph-modal .modal-content {
+            max-width: 900px;
+        }
+
+        .chart-container {
+            height: 400px;
+            margin-top: 1rem;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .chart-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .chart-btn:hover {
+            background: #e0e0e0;
+        }
+
+        .chart-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, #333, #222);
+            color: white;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h3 {
+            color: var(--primary-light);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .social-link:hover {
+            background: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Reset Voice Button */
+        .reset-voice-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: all 0.3s;
+        }
+
+        .reset-voice-btn:hover {
+            background: #5a6268;
+            transform: rotate(360deg);
+        }
+
+        /* Weather Widget Styles */
+        .weather-widget {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+            border-left: 5px solid #00BCD4;
+        }
+
+        .weather-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            background: linear-gradient(135deg, #00BCD4, #0097A7);
+        }
+
+        .weather-info {
+            flex: 1;
+        }
+
+        .weather-info h3 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .weather-info p {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .weather-data {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .weather-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .weather-item .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .weather-item .label {
+            font-size: 0.85rem;
+            color: var(--gray);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weather-forecast {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+        }
+
+        .forecast-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .forecast-day {
+            text-align: center;
+            padding: 0.75rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .forecast-day:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .forecast-day .day {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .forecast-day .temp {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .forecast-day .condition {
+            font-size: 0.75rem;
+            color: var(--gray);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .action-btn {
+                width: 100%;
+                max-width: 300px;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            .reset-voice-btn {
+                bottom: 10px;
+                left: 10px;
+                width: 45px;
+                height: 45px;
+            }
+
+            .weather-data {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .forecast-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100px;
+        }
+
+        .loader-dot {
+            width: 10px;
+            height: 10px;
+            margin: 0 5px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .loader-dot:nth-child(1) { animation-delay: -0.32s; }
+        .loader-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* API Key Input Modal */
+        .api-key-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .api-key-content {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            animation: slideUp 0.4s ease;
+        }
+
+        .api-key-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .api-key-input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .api-key-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .api-key-btn {
+            flex: 1;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .api-key-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .api-key-btn.secondary {
+            background: #f0f0f0;
+            color: var(--dark);
+        }
+
+        .api-key-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-tractor"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>Digital_Kheti</h1>
+                    <p>Smart Farming Platform</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="header-btn voice-btn" id="voice-btn">
+                    <i class="fas fa-microphone"></i>
+                    Voice Control
+                </button>
+                <button class="header-btn assistant-btn" id="assistant-btn">
+                    <i class="fas fa-robot"></i>
+                    AI Assistant
+                </button>
+                <button class="header-btn" id="weather-api-btn" style="background: linear-gradient(135deg, #00BCD4, #0097A7);">
+                    <i class="fas fa-cloud-sun"></i>
+                    Live Weather
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Sensor Dashboard -->
+        <div class="dashboard">
+            <!-- Temperature Card -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon temp-icon">
+                        <i class="fas fa-thermometer-half"></i>
+                    </div>
+                    <div class="sensor-info">
+                        <h3>Temperature</h3>
+                        <p>Field temperature reading</p>
+                    </div>
+                </div>
+                <div class="sensor-value">
+                    <span id="temp-value">28.5</span>
+                    <span class="sensor-unit">°C</span>
+                </div>
+                <div class="sensor-status status-optimal" id="temp-status">Optimal</div>
+            </div>
+
+            <!-- Humidity Card -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon humidity-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="sensor-info">
+                        <h3>Humidity</h3>
+                        <p>Air moisture level</p>
+                    </div>
+                </div>
+                <div class="sensor-value">
+                    <span id="humidity-value">65</span>
+                    <span class="sensor-unit">%</span>
+                </div>
+                <div class="sensor-status status-optimal" id="humidity-status">Normal</div>
+            </div>
+
+            <!-- Soil Moisture Card -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon soil-icon">
+                        <i class="fas fa-cubes"></i>
+                    </div>
+                    <div class="sensor-info">
+                        <h3>Soil Moisture</h3>
+                        <p>Soil water content</p>
+                    </div>
+                </div>
+                <div class="sensor-value">
+                    <span id="soil-value">42</span>
+                    <span class="sensor-unit">%</span>
+                </div>
+                <div class="sensor-status status-warning" id="soil-status">Low</div>
+            </div>
+
+            <!-- Water Level Card -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon water-icon">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <div class="sensor-info">
+                        <h3>Water Level</h3>
+                        <p>Irrigation tank</p>
+                    </div>
+                </div>
+                <div class="sensor-value">
+                    <span id="water-value">75</span>
+                    <span class="sensor-unit">%</span>
+                </div>
+                <div class="sensor-status status-optimal" id="water-status">Adequate</div>
+            </div>
+
+            <!-- Sunlight Card -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon light-icon">
+                        <i class="fas fa-sun"></i>
+                    </div>
+                    <div class="sensor-info">
+                        <h3>Sunlight</h3>
+                        <p>Light intensity</p>
+                    </div>
+                </div>
+                <div class="sensor-value">
+                    <span id="light-value">8200</span>
+                    <span class="sensor-unit">lux</span>
+                </div>
+                <div class="sensor-status status-optimal" id="light-status">Ideal</div>
+            </div>
+
+            <!-- pH Level Card -->
+            <div class="sensor-card">
+                <div class="sensor-header">
+                    <div class="sensor-icon ph-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="sensor-info">
+                        <h3>Soil pH</h3>
+                        <p>Acidity level</p>
+                    </div>
+                </div>
+                <div class="sensor-value">
+                    <span id="ph-value">6.8</span>
+                    <span class="sensor-unit">pH</span>
+                </div>
+                <div class="sensor-status status-optimal" id="ph-status">Neutral</div>
+            </div>
+        </div>
+
+        <!-- Last Updated -->
+        <div style="text-align: center; margin: 2rem 0; color: #666;">
+            <p>Last updated: <span id="update-time">Just now</span></p>
+        </div>
+
+        <!-- Weather Widget -->
+        <div class="weather-widget" id="weather-widget">
+            <div class="weather-header">
+                <div class="weather-icon">
+                    <i class="fas fa-cloud-sun"></i>
+                </div>
+                <div class="weather-info">
+                    <h3 id="weather-location">Loading Weather Data...</h3>
+                    <p id="weather-description">Fetching real-time weather information</p>
+                </div>
+                <div class="sensor-status status-optimal" id="weather-status">
+                    <i class="fas fa-sync-alt fa-spin"></i> Updating
+                </div>
+            </div>
+            
+            <div class="weather-data" id="weather-data">
+                <!-- Weather data will be populated here -->
+            </div>
+            
+            <div class="weather-forecast">
+                <div class="forecast-title">3-Day Forecast</div>
+                <div class="forecast-grid" id="weather-forecast">
+                    <!-- Forecast data will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="action-btn export-btn" id="export-btn">
+                <i class="fas fa-file-excel"></i>
+                Export Data
+            </button>
+            <button class="action-btn graph-btn" id="graph-btn">
+                <i class="fas fa-chart-line"></i>
+                View Analytics
+            </button>
+            <button class="action-btn crop-btn" id="crop-btn">
+                <i class="fas fa-seedling"></i>
+                Crop Advisor
+            </button>
+            <button class="action-btn weather-btn" id="weather-btn">
+                <i class="fas fa-cloud-sun"></i>
+                Weather Forecast
+            </button>
+        </div>
+
+        <!-- Tips Section -->
+        <section class="tips-section">
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">
+                <i class="fas fa-lightbulb"></i> Today's Farming Tips
+            </h2>
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <h4 style="color: var(--primary); margin-bottom: 0.5rem;">
+                        <i class="fas fa-tint"></i> Irrigation Advice
+                    </h4>
+                    <p>Water your crops between 6-8 AM for best absorption. Current soil moisture is low.</p>
+                </div>
+                <div class="tip-card">
+                    <h4 style="color: #FF9800; margin-bottom: 0.5rem;">
+                        <i class="fas fa-sun"></i> Sunlight Perfect
+                    </h4>
+                    <p>Current sunlight conditions are ideal for most crops. No shading required today.</p>
+                </div>
+                <div class="tip-card">
+                    <h4 style="color: #2196F3; margin-bottom: 0.5rem;">
+                        <i class="fas fa-seedling"></i> Crop Suggestion
+                    </h4>
+                    <p>Perfect weather for tomatoes and capsicum. Consider planting this week.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Voice Control Modal -->
+    <div class="modal" id="voice-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-microphone" style="font-size: 1.5rem;"></i>
+                    <h2>Enhanced Voice Control</h2>
+                </div>
+                <div class="modal-close" id="voice-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 1.5rem;">
+                    <p>Speak commands in your preferred language:</p>
+                    <p style="font-size: 0.9rem; color: #666; margin-top: 0.5rem;">
+                        • "Show temperature"<br>
+                        • "What is soil moisture?"<br>
+                        • "Open analytics"<br>
+                        • "Export data"<br>
+                        • "Crop suggestions"<br>
+                        • "Weather forecast"<br>
+                        • "Help me with pests"
+                    </p>
+                </div>
+                
+                <div id="voice-messages" style="min-height: 200px; max-height: 300px; overflow-y: auto; margin-bottom: 1rem;">
+                    <div class="message assistant-message">
+                        Hello! I'm your enhanced voice assistant with better accuracy and multi-language support. Try saying commands like "show temperature" or "what is soil moisture?"
+                    </div>
+                </div>
+                
+                <div class="voice-controls">
+                    <select class="language-select" id="voice-language">
+                        <option value="en-IN">English</option>
+                        <option value="hi-IN">हिंदी</option>
+                        <option value="gu-IN">ગુજરાતી</option>
+                        <option value="ta-IN">தமிழ்</option>
+                        <option value="te-IN">తెలుగు</option>
+                        <option value="mr-IN">मराठी</option>
+                        <option value="kn-IN">ಕನ್ನಡ</option>
+                        <option value="ml-IN">മലയാളം</option>
+                    </select>
+                    <button class="record-btn" id="record-btn">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Assistant Modal -->
+    <div class="modal" id="assistant-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <i class="fas fa-robot" style="font-size: 1.5rem;"></i>
+                    <h2>AI Farming Assistant</h2>
+                </div>
+                <div class="modal-close" id="assistant-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message assistant-message">
+                            Hello! I'm your AI farming assistant. I can help you with:<br><br>
+                            • Crop recommendations<br>
+                            • Pest control advice<br>
+                            • Weather forecasts<br>
+                            • Market prices<br>
+                            • Government schemes<br><br>
+                            How can I help you today?
+                        </div>
+                    </div>
+                    <div class="chat-input-container">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Ask me anything about farming...">
+                        <button class="chat-send" id="chat-send">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graph Analytics Modal -->
+    <div class="modal graph-modal" id="graph-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Sensor Data Analytics</h2>
+                <div class="modal-close" id="graph-close">&times;</div>
+            </div>
+            <div class="modal-body">
+                <div class="chart-controls">
+                    <button class="chart-btn active" data-chart="all">All Sensors</button>
+                    <button class="chart-btn" data-chart="temp">Temperature</button>
+                    <button class="chart-btn" data-chart="moisture">Moisture</button>
+                    <button class="chart-btn" data-chart="water">Water Level</button>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sensor-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Input Modal -->
+    <div class="api-key-modal" id="api-key-modal">
+        <div class="api-key-content">
+            <div class="api-key-header">
+                <i class="fas fa-key" style="font-size: 2rem; color: var(--primary);"></i>
+                <div>
+                    <h2>Weather API Configuration</h2>
+                    <p>Enter your WeatherAPI.com key for live weather data</p>
+                </div>
+            </div>
+            <p style="margin-bottom: 1rem; color: #666;">
+                Get a free API key from <a href="https://www.weatherapi.com/" target="_blank">WeatherAPI.com</a>
+            </p>
+            <input type="text" class="api-key-input" id="api-key-input" placeholder="Enter your WeatherAPI key">
+            <div class="api-key-buttons">
+                <button class="api-key-btn secondary" id="skip-api-btn">
+                    Skip (Use Demo Data)
+                </button>
+                <button class="api-key-btn primary" id="save-api-btn">
+                    Save API Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Digital_Kheti AI</h3>
+                <p>Revolutionizing Indian agriculture with AI-powered smart farming solutions.</p>
+                <div class="social-links">
+    <a href="https://wa.me/919876543210" class="social-link" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+    <a href="https://www.facebook.com/krishimitra" class="social-link" target="_blank">
+        <i class="fab fa-facebook"></i>
+    </a>
+    <a href="https://twitter.com/krishimitra" class="social-link" target="_blank">
+        <i class="fab fa-twitter"></i>
+    </a>
+    <a href="https://www.youtube.com/c/KrishiMitraAI" class="social-link" target="_blank">
+        <i class="fab fa-youtube"></i>
+    <a href="https://www.instagram.com/c/KrishiMitraAI" class="social-link" target="_blank">
+        <i class="fab fa-instagram"></i>    
+    </a>
+</div>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <p><a href="#" style="color: #ccc; text-decoration: none;">Market Prices</a></p>
+                <p><a href="#" style="color: #ccc; text-decoration: none;">Weather Updates</a></p>
+                <p><a href="#" style="color: #ccc; text-decoration: none;">Government Schemes</a></p>
+                <p><a href="#" style="color: #ccc; text-decoration: none;">Expert Support</a></p>
+            </div>
+            
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p><i class="fas fa-phone"></i> Digital Kheti Helpline: 1800-180-1551</p>
+                <p><i class="fas fa-envelope"></i> DigitalKheti374@gmail.com</p>
+                <p><i class="fas fa-map-marker-alt"></i> Ministry of Agriculture, Assam</p>
+            </div>
+        </div>
+        
+        <div class="copyright">
+            <p>&copy; 2024 KrishiMitra AI. Empowering Indian Farmers with Technology.</p>
+            <p style="margin-top: 0.5rem;">Supported by: Ministry of Agriculture | NABARD | ICAR</p>
+        </div>
+    </footer>
+
+    <!-- Voice Feedback Panel -->
+    <div class="voice-feedback" id="voice-feedback">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-microphone" style="color: #4CAF50;"></i>
+            <span id="feedback-text">Voice control active</span>
+        </div>
+        <div class="confidence-bar">
+            <div class="confidence-fill" id="confidence-fill"></div>
+        </div>
+    </div>
+
+    <!-- Reset Voice Button -->
+    <button class="reset-voice-btn" id="reset-voice-btn">
+        <i class="fas fa-redo"></i>
+    </button>
+
+    <script>
+        // ==================== WEATHER API SYSTEM ====================
+        class WeatherAPI {
+            constructor() {
+                this.apiKey = localStorage.getItem('weatherApiKey') || '';
+                this.useDemoData = localStorage.getItem('useDemoWeather') === 'true';
+                this.baseUrl = 'https://api.weatherapi.com/v1';
+                this.currentLocation = 'Delhi, India'; // Default location
+                this.cacheDuration = 30 * 60 * 1000; // 30 minutes cache
+                
+                // Initialize weather widget
+                this.init();
+            }
+            
+            init() {
+                // Check if we need to ask for API key
+                if (!this.apiKey && !this.useDemoData) {
+                    setTimeout(() => {
+                        this.showApiKeyModal();
+                    }, 1000);
+                } else {
+                    this.loadWeatherData();
+                }
+                
+                // Set up periodic updates (every 30 minutes)
+                setInterval(() => {
+                    this.loadWeatherData();
+                }, 30 * 60 * 1000);
+            }
+            
+            showApiKeyModal() {
+                document.getElementById('api-key-modal').style.display = 'flex';
+                
+                document.getElementById('save-api-btn').addEventListener('click', () => {
+                    const key = document.getElementById('api-key-input').value.trim();
+                    if (key) {
+                        this.apiKey = key;
+                        localStorage.setItem('weatherApiKey', key);
+                        localStorage.setItem('useDemoWeather', 'false');
+                        this.useDemoData = false;
+                        document.getElementById('api-key-modal').style.display = 'none';
+                        this.loadWeatherData();
+                    }
+                });
+                
+                document.getElementById('skip-api-btn').addEventListener('click', () => {
+                    this.useDemoData = true;
+                    localStorage.setItem('useDemoWeather', 'true');
+                    document.getElementById('api-key-modal').style.display = 'none';
+                    this.loadWeatherData();
+                });
+            }
+            
+            async loadWeatherData() {
+                try {
+                    if (this.useDemoData || !this.apiKey) {
+                        this.showDemoWeather();
+                    } else {
+                        await this.fetchRealWeather();
+                    }
+                } catch (error) {
+                    console.error('Weather data loading failed:', error);
+                    this.showDemoWeather();
+                }
+            }
+            
+            async fetchRealWeather() {
+                // Update status
+                document.getElementById('weather-status').innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Updating';
+                
+                try {
+                    // Fetch current weather
+                    const currentUrl = `${this.baseUrl}/current.json?key=${this.apiKey}&q=${encodeURIComponent(this.currentLocation)}&aqi=no`;
+                    const currentResponse = await fetch(currentUrl);
+                    
+                    if (!currentResponse.ok) {
+                        throw new Error('Weather API error');
+                    }
+                    
+                    const currentData = await currentResponse.json();
+                    
+                    // Fetch forecast
+                    const forecastUrl = `${this.baseUrl}/forecast.json?key=${this.apiKey}&q=${encodeURIComponent(this.currentLocation)}&days=3&aqi=no`;
+                    const forecastResponse = await fetch(forecastUrl);
+                    const forecastData = await forecastResponse.json();
+                    
+                    // Update UI with real data
+                    this.updateWeatherUI(currentData, forecastData);
+                    document.getElementById('weather-status').innerHTML = '<i class="fas fa-check-circle"></i> Live';
+                    document.getElementById('weather-status').className = 'sensor-status status-optimal';
+                    
+                } catch (error) {
+                    console.error('Error fetching weather data:', error);
+                    this.showDemoWeather();
+                }
+            }
+            
+            showDemoWeather() {
+                // Generate realistic demo weather data
+                const now = new Date();
+                const hour = now.getHours();
+                
+                // Simulate different weather conditions based on time of day
+                let conditions, temp, humidity, wind, pressure, precip;
+                
+                if (hour < 6) { // Night
+                    conditions = "Clear Night";
+                    temp = 22 + Math.random() * 3;
+                    humidity = 75 + Math.random() * 10;
+                    wind = 5 + Math.random() * 5;
+                } else if (hour < 12) { // Morning
+                    conditions = "Partly Cloudy";
+                    temp = 28 + Math.random() * 4;
+                    humidity = 65 + Math.random() * 10;
+                    wind = 8 + Math.random() * 7;
+                } else if (hour < 18) { // Afternoon
+                    conditions = "Sunny";
+                    temp = 34 + Math.random() * 3;
+                    humidity = 55 + Math.random() * 10;
+                    wind = 10 + Math.random() * 8;
+                } else { // Evening
+                    conditions = "Clear";
+                    temp = 26 + Math.random() * 4;
+                    humidity = 70 + Math.random() * 10;
+                    wind = 7 + Math.random() * 6;
+                }
+                
+                pressure = 1013 + Math.random() * 10;
+                precip = Math.random() * 20;
+                
+                const demoData = {
+                    location: {
+                        name: "Delhi",
+                        country: "India",
+                        localtime: now.toISOString()
+                    },
+                    current: {
+                        temp_c: temp.toFixed(1),
+                        condition: {
+                            text: conditions,
+                            icon: this.getWeatherIcon(conditions)
+                        },
+                        humidity: humidity.toFixed(0),
+                        wind_kph: wind.toFixed(1),
+                        pressure_mb: pressure.toFixed(0),
+                        precip_mm: precip.toFixed(1),
+                        feelslike_c: (temp + 2).toFixed(1),
+                        uv: (5 + Math.random() * 5).toFixed(1)
+                    },
+                    forecast: {
+                        forecastday: this.generateDemoForecast()
+                    }
+                };
+                
+                this.updateWeatherUI(demoData, demoData);
+                document.getElementById('weather-status').innerHTML = '<i class="fas fa-info-circle"></i> Demo';
+                document.getElementById('weather-status').className = 'sensor-status status-warning';
+            }
+            
+            generateDemoForecast() {
+                const forecast = [];
+                const today = new Date();
+                
+                for (let i = 0; i < 3; i++) {
+                    const date = new Date(today);
+                    date.setDate(today.getDate() + i);
+                    
+                    // Generate different conditions for each day
+                    const conditions = ["Sunny", "Partly Cloudy", "Cloudy", "Light Rain"][i % 4];
+                    const maxTemp = 30 + Math.random() * 5;
+                    const minTemp = maxTemp - 8 - Math.random() * 3;
+                    
+                    forecast.push({
+                        date: date.toISOString().split('T')[0],
+                        day: {
+                            maxtemp_c: maxTemp.toFixed(1),
+                            mintemp_c: minTemp.toFixed(1),
+                            condition: {
+                                text: conditions,
+                                icon: this.getWeatherIcon(conditions)
+                            },
+                            avghumidity: (60 + Math.random() * 15).toFixed(0),
+                            maxwind_kph: (8 + Math.random() * 7).toFixed(1),
+                            daily_chance_of_rain: conditions === "Light Rain" ? (40 + Math.random() * 40).toFixed(0) : (10 + Math.random() * 20).toFixed(0)
+                        }
+                    });
+                }
+                
+                return forecast;
+            }
+            
+            getWeatherIcon(condition) {
+                const icons = {
+                    "Sunny": "☀️",
+                    "Clear": "☀️",
+                    "Partly Cloudy": "⛅",
+                    "Cloudy": "☁️",
+                    "Light Rain": "🌦️",
+                    "Rain": "🌧️",
+                    "Thunderstorm": "⛈️",
+                    "Snow": "❄️",
+                    "Mist": "🌫️",
+                    "Clear Night": "🌙"
+                };
+                return icons[condition] || "☀️";
+            }
+            
+            updateWeatherUI(currentData, forecastData) {
+                // Update location
+                document.getElementById('weather-location').textContent = 
+                    `${currentData.location.name}, ${currentData.location.country}`;
+                document.getElementById('weather-description').textContent = 
+                    `Updated: ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+                
+                // Update current weather data
+                const weatherDataDiv = document.getElementById('weather-data');
+                weatherDataDiv.innerHTML = `
+                    <div class="weather-item">
+                        <div class="value">${currentData.current.temp_c}°C</div>
+                        <div class="label">Temperature</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="value">${currentData.current.humidity}%</div>
+                        <div class="label">Humidity</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="value">${currentData.current.wind_kph} km/h</div>
+                        <div class="label">Wind Speed</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="value">${currentData.current.pressure_mb} hPa</div>
+                        <div class="label">Pressure</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="value">${currentData.current.feelslike_c}°C</div>
+                        <div class="label">Feels Like</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="value">${currentData.current.precip_mm} mm</div>
+                        <div class="label">Precipitation</div>
+                    </div>
+                `;
+                
+                // Update forecast
+                const forecastDiv = document.getElementById('weather-forecast');
+                forecastDiv.innerHTML = '';
+                
+                forecastData.forecast.forecastday.forEach((day, index) => {
+                    const date = new Date(day.date);
+                    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                    const dayName = index === 0 ? 'Today' : dayNames[date.getDay()];
+                    
+                    const forecastDay = document.createElement('div');
+                    forecastDay.className = 'forecast-day';
+                    forecastDay.innerHTML = `
+                        <div class="day">${dayName}</div>
+                        <div class="temp">${day.day.maxtemp_c}°</div>
+                        <div class="condition">${day.day.condition.text}</div>
+                    `;
+                    forecastDiv.appendChild(forecastDay);
+                });
+            }
+            
+            // Method to manually trigger weather update
+            updateWeather() {
+                this.loadWeatherData();
+            }
+            
+            // Method to change location
+            changeLocation(location) {
+                this.currentLocation = location;
+                this.loadWeatherData();
+            }
+        }
+        
+        // ==================== SENSOR DATA SYSTEM ====================
+        function updateSensorData() {
+            const now = new Date();
+            const hour = now.getHours();
+            
+            // Realistic sensor values based on time of day
+            let baseTemp = 28;
+            if (hour < 6) baseTemp = 22;
+            else if (hour < 12) baseTemp = 28;
+            else if (hour < 15) baseTemp = 34;
+            else if (hour < 18) baseTemp = 30;
+            else baseTemp = 26;
+            
+            // Update sensor values
+            document.getElementById('temp-value').textContent = (baseTemp + (Math.random() * 2 - 1)).toFixed(1);
+            document.getElementById('humidity-value').textContent = Math.floor(60 + Math.random() * 10);
+            document.getElementById('soil-value').textContent = Math.floor(40 + Math.random() * 15);
+            document.getElementById('water-value').textContent = Math.floor(70 + Math.random() * 10);
+            document.getElementById('light-value').textContent = hour > 6 && hour < 18 ? 
+                Math.floor(8000 + Math.random() * 2000) : Math.floor(100 + Math.random() * 100);
+            document.getElementById('ph-value').textContent = (6.5 + Math.random() * 0.6).toFixed(1);
+            
+            // Update status indicators
+            updateSensorStatus('temp', parseFloat(document.getElementById('temp-value').textContent), 20, 35);
+            updateSensorStatus('humidity', parseInt(document.getElementById('humidity-value').textContent), 40, 80);
+            updateSensorStatus('soil', parseInt(document.getElementById('soil-value').textContent), 50, 80);
+            updateSensorStatus('water', parseInt(document.getElementById('water-value').textContent), 60, 90);
+            updateSensorStatus('light', parseInt(document.getElementById('light-value').textContent), 5000, 10000);
+            updateSensorStatus('ph', parseFloat(document.getElementById('ph-value').textContent), 6.0, 7.5);
+            
+            // Update time
+            document.getElementById('update-time').textContent = now.toLocaleTimeString();
+        }
+        
+        function updateSensorStatus(type, value, min, max) {
+            const element = document.getElementById(`${type}-status`);
+            
+            element.classList.remove('status-optimal', 'status-warning', 'status-alert');
+            
+            if (value >= min && value <= max) {
+                element.classList.add('status-optimal');
+                element.textContent = 'Optimal';
+            } else if ((value >= min * 0.8 && value < min) || (value > max && value <= max * 1.2)) {
+                element.classList.add('status-warning');
+                element.textContent = 'Warning';
+            } else {
+                element.classList.add('status-alert');
+                element.textContent = 'Alert';
+            }
+        }
+        
+        // ==================== ENHANCED VOICE CONTROL SYSTEM ====================
+        class EnhancedVoiceControl {
+            constructor() {
+                this.recognition = null;
+                this.isListening = false;
+                this.currentLanguage = 'en-IN';
+                this.voiceMessages = document.getElementById('voice-messages');
+                this.recordBtn = document.getElementById('record-btn');
+                this.voiceLanguage = document.getElementById('voice-language');
+                this.feedbackPanel = document.getElementById('voice-feedback');
+                this.feedbackText = document.getElementById('feedback-text');
+                this.confidenceFill = document.getElementById('confidence-fill');
+                this.fallbackMode = false;
+                this.commandHistory = [];
+                this.context = {};
+                this.confidenceThreshold = 0.7;
+                this.maxHistorySize = 10;
+                this.retryCount = 0;
+                this.maxRetries = 2;
+                
+                this.init();
+            }
+            
+            init() {
+                if (this.isSpeechSupported()) {
+                    this.setupSpeechRecognition();
+                    this.setupEventListeners();
+                    this.loadUserPreferences();
+                } else {
+                    this.showUnsupportedMessage();
+                }
+            }
+            
+            isSpeechSupported() {
+                return ('webkitSpeechRecognition' in window || 
+                        'SpeechRecognition' in window);
+            }
+            
+            setupSpeechRecognition() {
+                try {
+                    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                    this.recognition = new SpeechRecognition();
+                    this.configureRecognition();
+                } catch (error) {
+                    console.error('Speech recognition setup failed:', error);
+                    this.enableFallbackMode();
+                }
+            }
+            
+            configureRecognition() {
+                this.recognition.continuous = false;
+                this.recognition.interimResults = true;
+                this.recognition.maxAlternatives = 3;
+                this.recognition.lang = this.currentLanguage;
+                
+                this.setLanguageSpecificConfig();
+                
+                this.recognition.onstart = () => this.onStart();
+                this.recognition.onresult = (event) => this.onResult(event);
+                this.recognition.onerror = (event) => this.onError(event);
+                this.recognition.onend = () => this.onEnd();
+            }
+            
+            setLanguageSpecificConfig() {
+                const languageConfig = {
+                    'en-IN': { continuous: false, interimResults: true, maxAlternatives: 3 },
+                    'hi-IN': { continuous: true, interimResults: false, maxAlternatives: 5 },
+                    'gu-IN': { continuous: true, interimResults: false, maxAlternatives: 5 },
+                    'ta-IN': { continuous: true, interimResults: false, maxAlternatives: 5 },
+                    'te-IN': { continuous: true, interimResults: false, maxAlternatives: 5 },
+                    'mr-IN': { continuous: true, interimResults: false, maxAlternatives: 5 },
+                    'kn-IN': { continuous: true, interimResults: false, maxAlternatives: 5 },
+                    'ml-IN': { continuous: true, interimResults: false, maxAlternatives: 5 }
+                };
+                
+                const config = languageConfig[this.currentLanguage] || languageConfig['en-IN'];
+                if (this.recognition) {
+                    Object.assign(this.recognition, config);
+                }
+            }
+            
+            enableFallbackMode() {
+                this.fallbackMode = true;
+                this.addMessage('Using text-based fallback mode. Type commands instead.', false);
+                this.recordBtn.innerHTML = '<i class="fas fa-keyboard"></i>';
+                this.recordBtn.title = 'Text input mode';
+            }
+            
+            setupEventListeners() {
+                this.recordBtn.addEventListener('click', () => this.toggleListening());
+                this.voiceLanguage.addEventListener('change', (e) => {
+                    this.currentLanguage = e.target.value;
+                    if (this.recognition) {
+                        this.recognition.lang = this.currentLanguage;
+                        this.setLanguageSpecificConfig();
+                    }
+                    this.saveUserPreferences();
+                });
+                
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'v' && !e.shiftKey) {
+                        e.preventDefault();
+                        this.toggleListening();
+                    }
+                });
+            }
+            
+            loadUserPreferences() {
+                const savedLang = localStorage.getItem('voiceLang');
+                if (savedLang) {
+                    this.currentLanguage = savedLang;
+                    this.voiceLanguage.value = savedLang;
+                }
+            }
+            
+            saveUserPreferences() {
+                localStorage.setItem('voiceLang', this.currentLanguage);
+            }
+            
+            addMessage(text, isUser = false) {
+                const message = document.createElement('div');
+                message.className = `message ${isUser ? 'user-message' : 'assistant-message'}`;
+                message.innerHTML = text;
+                
+                const timestamp = document.createElement('div');
+                timestamp.style.fontSize = '0.7rem';
+                timestamp.style.opacity = '0.7';
+                timestamp.style.marginTop = '0.3rem';
+                timestamp.textContent = new Date().toLocaleTimeString();
+                message.appendChild(timestamp);
+                
+                this.voiceMessages.appendChild(message);
+                this.voiceMessages.scrollTop = this.voiceMessages.scrollHeight;
+            }
+            
+            showUnsupportedMessage() {
+                this.addMessage(
+                    'Voice recognition is not supported in your browser. ' +
+                    'Please use Chrome, Edge, or Firefox with proper permissions.', 
+                    false
+                );
+                this.recordBtn.disabled = true;
+                this.recordBtn.innerHTML = '<i class="fas fa-ban"></i>';
+                this.enableFallbackMode();
+            }
+            
+            toggleListening() {
+                if (this.fallbackMode) {
+                    this.openTextInput();
+                    return;
+                }
+                
+                if (this.isListening) {
+                    this.stopListening();
+                } else {
+                    this.startListening();
+                }
+            }
+            
+            startListening() {
+                if (!this.recognition) {
+                    this.setupSpeechRecognition();
+                }
+                
+                try {
+                    this.recordBtn.classList.add('preparing');
+                    this.addMessage('Preparing to listen...', false);
+                    this.showFeedback('Preparing...');
+                    
+                    setTimeout(() => {
+                        this.recognition.start();
+                        this.isListening = true;
+                        this.recordBtn.classList.remove('preparing');
+                        this.recordBtn.classList.add('listening');
+                        this.addMessage('<i class="fas fa-circle" style="color: #4CAF50; animation: pulse 1.5s infinite"></i> Listening... Speak now', false);
+                        this.showFeedback('Listening... Speak now');
+                    }, 300);
+                    
+                } catch (error) {
+                    console.error('Error starting recognition:', error);
+                    this.addMessage('Error starting voice recognition. Please try again.', false);
+                    this.recordBtn.classList.remove('preparing');
+                    this.hideFeedback();
+                }
+            }
+            
+            stopListening() {
+                if (this.recognition && this.isListening) {
+                    this.recognition.stop();
+                }
+                this.isListening = false;
+                this.recordBtn.classList.remove('listening');
+                this.hideFeedback();
+            }
+            
+            showFeedback(text) {
+                this.feedbackText.textContent = text;
+                this.feedbackPanel.style.display = 'block';
+            }
+            
+            hideFeedback() {
+                this.feedbackPanel.style.display = 'none';
+            }
+            
+            updateConfidenceBar(confidence) {
+                const percentage = Math.min(Math.max(confidence * 100, 0), 100);
+                this.confidenceFill.style.width = percentage + '%';
+                
+                if (percentage < 30) {
+                    this.confidenceFill.style.background = 'linear-gradient(90deg, #F44336, #D32F2F)';
+                } else if (percentage < 70) {
+                    this.confidenceFill.style.background = 'linear-gradient(90deg, #FFC107, #FFA000)';
+                } else {
+                    this.confidenceFill.style.background = 'linear-gradient(90deg, #4CAF50, #2E7D32)';
+                }
+            }
+            
+            onStart() {
+                this.retryCount = 0;
+                this.showFeedback('Listening...');
+            }
+            
+            onResult(event) {
+                let finalTranscript = '';
+                let interimTranscript = '';
+                let highestConfidence = 0;
+                
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const result = event.results[i];
+                    const isFinal = result.isFinal;
+                    
+                    for (let j = 0; j < result.length; j++) {
+                        const alternative = result[j];
+                        const confidence = alternative.confidence || 0;
+                        
+                        if (confidence > highestConfidence) {
+                            highestConfidence = confidence;
+                        }
+                        
+                        if (isFinal) {
+                            finalTranscript += alternative.transcript;
+                        } else {
+                            interimTranscript += alternative.transcript;
+                        }
+                    }
+                }
+                
+                if (interimTranscript) {
+                    this.showInterimResult(interimTranscript);
+                    this.showFeedback(`Listening: "${interimTranscript}"`);
+                    this.updateConfidenceBar(highestConfidence);
+                }
+                
+                if (finalTranscript) {
+                    if (highestConfidence < this.confidenceThreshold && this.retryCount < this.maxRetries) {
+                        this.addMessage(`Low confidence (${(highestConfidence * 100).toFixed(1)}%). Please repeat.`, false);
+                        this.retryCount++;
+                        setTimeout(() => this.startListening(), 500);
+                        return;
+                    }
+                    
+                    this.retryCount = 0;
+                    this.addMessage(finalTranscript, true);
+                    this.addToCommandHistory(finalTranscript);
+                    this.processEnhancedCommand(finalTranscript.toLowerCase(), highestConfidence);
+                    this.updateConfidenceBar(highestConfidence);
+                    this.showFeedback(`Processing: "${finalTranscript}"`);
+                }
+            }
+            
+            showInterimResult(transcript) {
+                const messages = this.voiceMessages.getElementsByClassName('message');
+                if (messages.length > 0) {
+                    const lastMessage = messages[messages.length - 1];
+                    if (lastMessage.classList.contains('assistant-message') && 
+                        lastMessage.textContent.includes('Listening')) {
+                        lastMessage.innerHTML = `Listening: "${transcript}"...`;
+                    }
+                }
+            }
+            
+            onError(event) {
+                console.error('Recognition error:', event.error);
+                
+                const errorMessages = {
+                    'no-speech': 'No speech detected. Please try again.',
+                    'audio-capture': 'Microphone not available. Please check permissions.',
+                    'not-allowed': 'Microphone access denied. Please allow microphone access.',
+                    'service-not-allowed': 'Speech service not available.',
+                    'language-not-supported': 'Language not supported.',
+                    'network': 'Network error. Please check your connection.',
+                    'aborted': 'Recognition aborted.'
+                };
+                
+                const message = errorMessages[event.error] || `Error: ${event.error}`;
+                this.addMessage(message, false);
+                this.showFeedback(`Error: ${event.error}`);
+                
+                if (['no-speech', 'network', 'aborted'].includes(event.error)) {
+                    if (this.retryCount < this.maxRetries) {
+                        this.retryCount++;
+                        setTimeout(() => {
+                            this.addMessage(`Retrying... (${this.retryCount}/${this.maxRetries})`, false);
+                            this.startListening();
+                        }, 1000);
+                    }
+                }
+                
+                this.stopListening();
+            }
+            
+            onEnd() {
+                this.isListening = false;
+                this.recordBtn.classList.remove('listening');
+                this.hideFeedback();
+                
+                if (this.retryCount > 0 && this.retryCount < this.maxRetries) {
+                    setTimeout(() => this.startListening(), 500);
+                }
+            }
+            
+            addToCommandHistory(command) {
+                this.commandHistory.unshift({
+                    command: command,
+                    timestamp: new Date().toISOString(),
+                    context: { ...this.context }
+                });
+                
+                if (this.commandHistory.length > this.maxHistorySize) {
+                    this.commandHistory.pop();
+                }
+            }
+            
+            processEnhancedCommand(command, confidence) {
+                this.updateContext(command);
+                const normalizedCommand = this.normalizeCommand(command);
+                const entities = this.extractEntities(normalizedCommand);
+                const response = this.matchCommandPatterns(normalizedCommand, entities);
+                const finalResponse = response || this.fuzzyMatchCommand(normalizedCommand);
+                
+                this.addMessage(finalResponse);
+                this.showFeedback('Command processed');
+                
+                if (confidence > 0.6) {
+                    this.speakResponse(finalResponse);
+                }
+                
+                this.executeCommandActions(normalizedCommand, entities);
+            }
+            
+            normalizeCommand(command) {
+                let normalized = command.toLowerCase()
+                    .replace(/[^\w\s]/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                
+                const abbreviations = {
+                    'temp': 'temperature',
+                    'humid': 'humidity',
+                    'moist': 'moisture',
+                    'ph': 'ph level',
+                    'wtr': 'water',
+                    'irrig': 'irrigation',
+                    'fert': 'fertilizer',
+                    'forecast': 'weather forecast'
+                };
+                
+                Object.keys(abbreviations).forEach(abbr => {
+                    const regex = new RegExp(`\\b${abbr}\\b`, 'g');
+                    normalized = normalized.replace(regex, abbreviations[abbr]);
+                });
+                
+                return normalized;
+            }
+            
+            extractEntities(command) {
+                const entities = {
+                    numbers: [],
+                    units: [],
+                    crops: [],
+                    actions: []
+                };
+                
+                const numberMatches = command.match(/\d+(\.\d+)?/g);
+                if (numberMatches) {
+                    entities.numbers = numberMatches.map(n => parseFloat(n));
+                }
+                
+                const unitKeywords = ['percent', 'percentage', '°c', 'celsius', 'lux', 'ph', 'cm', 'mm', 'inch', 'inches'];
+                unitKeywords.forEach(unit => {
+                    if (command.includes(unit)) {
+                        entities.units.push(unit);
+                    }
+                });
+                
+                const cropKeywords = [
+                    'wheat', 'rice', 'tomato', 'potato', 'corn', 'maize', 'cotton', 'sugarcane',
+                    'soybean', 'paddy', 'mustard', 'chilli', 'brinjal', 'okra', 'capsicum', 'cabbage'
+                ];
+                
+                cropKeywords.forEach(crop => {
+                    if (command.includes(crop)) {
+                        entities.crops.push(crop);
+                    }
+                });
+                
+                const actionKeywords = ['show', 'display', 'get', 'check', 'open', 'export', 'start', 'stop'];
+                actionKeywords.forEach(action => {
+                    if (command.includes(action)) {
+                        entities.actions.push(action);
+                    }
+                });
+                
+                return entities;
+            }
+            
+            updateContext(command) {
+                if (command.includes('tomato') || command.includes('rice') || command.includes('wheat')) {
+                    this.context.lastCrop = command.match(/(tomato|rice|wheat|potato|corn)/)?.[0];
+                }
+                
+                if (command.includes('temperature') || command.includes('temp')) {
+                    this.context.lastSensor = 'temperature';
+                }
+                
+                if (command.includes('irrigation') || command.includes('water')) {
+                    this.context.lastAction = 'irrigation';
+                }
+            }
+            
+            matchCommandPatterns(command, entities) {
+                const temp = document.getElementById('temp-value').textContent;
+                const humidity = document.getElementById('humidity-value').textContent;
+                const soil = document.getElementById('soil-value').textContent;
+                const water = document.getElementById('water-value').textContent;
+                const light = document.getElementById('light-value').textContent;
+                const ph = document.getElementById('ph-value').textContent;
+                
+                const patterns = [
+                    {
+                        pattern: /(temperature|temp|heat|cold)/,
+                        response: `Current temperature: ${temp}°C. ${temp > 35 ? 'Consider shading.' : 'Optimal range.'}`
+                    },
+                    {
+                        pattern: /(humidity|moist air|damp)/,
+                        response: `Humidity level: ${humidity}%. ${humidity > 80 ? 'High humidity alert.' : 'Normal conditions.'}`
+                    },
+                    {
+                        pattern: /(soil|moisture|ground|dirt)/,
+                        response: `Soil moisture: ${soil}%. ${soil < 50 ? 'Irrigation recommended.' : 'Moisture adequate.'}`
+                    },
+                    {
+                        pattern: /(water|irrigation|tank|level)/,
+                        response: `Water level: ${water}%. ${water < 60 ? 'Consider refilling tank.' : 'Sufficient water available.'}`
+                    },
+                    {
+                        pattern: /(sun|light|sunlight|lux)/,
+                        response: `Sunlight intensity: ${light} lux. ${light < 5000 ? 'Low light conditions.' : 'Ideal for photosynthesis.'}`
+                    },
+                    {
+                        pattern: /(ph|acid|alkaline)/,
+                        response: `Soil pH: ${ph}. ${ph < 6 ? 'Acidic soil.' : ph > 7.5 ? 'Alkaline soil.' : 'Neutral - perfect for most crops.'}`
+                    },
+                    {
+                        pattern: /(all sensors|everything|overall|status)/,
+                        response: `Complete status: Temp ${temp}°C, Humidity ${humidity}%, Soil ${soil}%, Water ${water}%, Light ${light} lux, pH ${ph}`
+                    },
+                    {
+                        pattern: /(export|download|excel|sheet)/,
+                        response: 'Exporting sensor data to Excel file...'
+                    },
+                    {
+                        pattern: /(graph|chart|analytics|statistics)/,
+                        response: 'Opening sensor analytics dashboard...'
+                    },
+                    {
+                        pattern: /(crop|plant|suggestion|grow|cultivate)/,
+                        response: this.getCropRecommendation(entities)
+                    },
+                    {
+                        pattern: /(weather|forecast|rain|cloud)/,
+                        response: 'Opening weather forecast...'
+                    },
+                    {
+                        pattern: /(fertilizer|manure|nutrient|feed)/,
+                        response: 'Recommended: NPK 19:19:19 (100kg/acre) or organic compost (5 tons/acre)'
+                    },
+                    {
+                        pattern: /(pest|disease|insect|bug)/,
+                        response: 'Common pests: Aphids, Whiteflies. Use Neem oil spray (5ml/liter) every 15 days.'
+                    },
+                    {
+                        pattern: /(price|market|sell|rate)/,
+                        response: 'Current prices: Wheat ₹2100/qtl, Rice ₹2800/qtl, Tomato ₹3500/qtl, Potato ₹1500/qtl'
+                    },
+                    {
+                        pattern: /(scheme|government|subsidy|help)/,
+                        response: 'Available schemes: PM-KISAN (₹6000/year), Soil Health Card, Crop Insurance.'
+                    },
+                    {
+                        pattern: /(hello|hi|namaste|greetings)/,
+                        response: 'Namaste! I am your farming assistant. How can I help you today?'
+                    },
+                    {
+                        pattern: /(thank|thanks|appreciate)/,
+                        response: 'You\'re welcome! Happy farming!'
+                    },
+                    {
+                        pattern: /(help|assist|support|guide)/,
+                        response: 'I can help with: Sensor readings, Crop advice, Weather forecasts, Pest control, Market prices, Government schemes.'
+                    },
+                    {
+                        pattern: /(time|date|updated)/,
+                        response: `Last updated: ${document.getElementById('update-time').textContent}`
+                    }
+                ];
+                
+                for (const pattern of patterns) {
+                    if (pattern.pattern.test(command)) {
+                        return pattern.response;
+                    }
+                }
+                
+                return null;
+            }
+            
+            fuzzyMatchCommand(command) {
+                const commands = [
+                    'temperature', 'humidity', 'soil moisture', 'water level',
+                    'sunlight', 'ph level', 'export data', 'show graph',
+                    'crop suggestion', 'weather forecast', 'fertilizer advice'
+                ];
+                
+                let bestMatch = '';
+                let bestScore = 0;
+                
+                for (const cmd of commands) {
+                    const score = this.calculateSimilarity(command, cmd);
+                    if (score > bestScore && score > 0.6) {
+                        bestScore = score;
+                        bestMatch = cmd;
+                    }
+                }
+                
+                if (bestMatch) {
+                    return `I think you asked about "${bestMatch}". ` + 
+                           `For precise results, please say the exact command.`;
+                }
+                
+                return 'Sorry, I didn\'t understand that command. Try: "show temperature", "what is soil moisture?", or "open analytics"';
+            }
+            
+            calculateSimilarity(str1, str2) {
+                const longer = str1.length > str2.length ? str1 : str2;
+                const shorter = str1.length > str2.length ? str2 : str1;
+                
+                if (longer.length === 0) return 1.0;
+                
+                const distance = this.levenshteinDistance(longer, shorter);
+                return (longer.length - distance) / longer.length;
+            }
+            
+            levenshteinDistance(a, b) {
+                const matrix = [];
+                for (let i = 0; i <= b.length; i++) {
+                    matrix[i] = [i];
+                }
+                for (let j = 0; j <= a.length; j++) {
+                    matrix[0][j] = j;
+                }
+                for (let i = 1; i <= b.length; i++) {
+                    for (let j = 1; j <= a.length; j++) {
+                        if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                            matrix[i][j] = matrix[i - 1][j - 1];
+                        } else {
+                            matrix[i][j] = Math.min(
+                                matrix[i - 1][j - 1] + 1,
+                                matrix[i][j - 1] + 1,
+                                matrix[i - 1][j] + 1
+                            );
+                        }
+                    }
+                }
+                return matrix[b.length][a.length];
+            }
+            
+            getCropRecommendation(entities) {
+                const temp = parseFloat(document.getElementById('temp-value').textContent);
+                const soil = parseInt(document.getElementById('soil-value').textContent);
+                
+                let baseResponse = 'Recommended crops: ';
+                
+                if (entities.crops.length > 0) {
+                    const crop = entities.crops[0];
+                    return `${crop.charAt(0).toUpperCase() + crop.slice(1)} is suitable. ` +
+                           `Ideal temperature: 20-30°C, Soil: 40-70% moisture.`;
+                }
+                
+                if (temp >= 20 && temp <= 30 && soil >= 50) {
+                    baseResponse += 'Tomato, Capsicum, Okra. Perfect conditions.';
+                } else if (temp > 30) {
+                    baseResponse += 'Cotton, Sorghum, Pearl Millet. Heat tolerant crops.';
+                } else if (soil < 50) {
+                    baseResponse += 'Chickpea, Lentil, Groundnut. Drought resistant crops.';
+                } else {
+                    baseResponse += 'Wheat, Barley, Mustard. Good for current season.';
+                }
+                
+                return baseResponse;
+            }
+            
+            speakResponse(text) {
+                if (!('speechSynthesis' in window)) return;
+                
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = this.currentLanguage;
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+                
+                this.configureVoice(utterance);
+                
+                setTimeout(() => {
+                    speechSynthesis.speak(utterance);
+                }, 300);
+            }
+            
+            configureVoice(utterance) {
+                const voices = speechSynthesis.getVoices();
+                
+                const preferredVoices = {
+                    'en-IN': ['Microsoft Ravi', 'Google UK English Male'],
+                    'hi-IN': ['Microsoft Madhur', 'Google हिन्दी'],
+                    'ta-IN': ['Microsoft Valluvar', 'Google தமிழ்'],
+                    'te-IN': ['Microsoft Chitra', 'Google తెలుగు'],
+                    'kn-IN': ['Microsoft Gagan', 'Google ಕನ್ನಡ'],
+                    'ml-IN': ['Microsoft Sobhana', 'Google മലയാളം']
+                };
+                
+                const langVoices = preferredVoices[this.currentLanguage];
+                if (langVoices) {
+                    for (const voiceName of langVoices) {
+                        const voice = voices.find(v => v.name.includes(voiceName));
+                        if (voice) {
+                            utterance.voice = voice;
+                            break;
+                        }
+                    }
+                }
+                
+                if (!utterance.voice) {
+                    const langVoice = voices.find(v => v.lang.startsWith(this.currentLanguage.split('-')[0]));
+                    if (langVoice) utterance.voice = langVoice;
+                }
+            }
+            
+            executeCommandActions(command, entities) {
+                if (command.includes('export') || command.includes('download') || command.includes('excel')) {
+                    setTimeout(() => exportData(), 500);
+                }
+                else if (command.includes('graph') || command.includes('chart') || command.includes('analytics')) {
+                    setTimeout(() => {
+                        openModal('graph-modal');
+                        initChart('all');
+                    }, 500);
+                }
+                else if (command.includes('weather') || command.includes('forecast')) {
+                    setTimeout(() => {
+                        // Use the integrated weather widget
+                        document.getElementById('weather-widget').scrollIntoView({ behavior: 'smooth' });
+                        if (window.weatherAPI) {
+                            window.weatherAPI.updateWeather();
+                        }
+                    }, 500);
+                }
+                else if (command.includes('crop') && command.includes('advice')) {
+                    setTimeout(() => {
+                        showCropAdvisor();
+                    }, 500);
+                }
+            }
+            
+            openTextInput() {
+                const userInput = prompt('Enter your command:');
+                if (userInput) {
+                    this.addMessage(userInput, true);
+                    this.processEnhancedCommand(userInput.toLowerCase(), 1.0);
+                }
+            }
+            
+            reset() {
+                this.stopListening();
+                this.commandHistory = [];
+                this.context = {};
+                this.retryCount = 0;
+                this.addMessage('Voice control reset. Ready for new commands.', false);
+            }
+            
+            getHistory() {
+                return [...this.commandHistory];
+            }
+        }
+        
+        // ==================== CHART SYSTEM ====================
+        let sensorChart = null;
+        
+        function initChart(type = 'all') {
+            const ctx = document.getElementById('sensor-chart').getContext('2d');
+            
+            if (sensorChart) {
+                sensorChart.destroy();
+            }
+            
+            const labels = [];
+            const tempData = [];
+            const humidityData = [];
+            const soilData = [];
+            const waterData = [];
+            
+            const now = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(now.getDate() - i);
+                labels.push(date.toLocaleDateString());
+                
+                tempData.push(20 + Math.random() * 15);
+                humidityData.push(50 + Math.random() * 30);
+                soilData.push(40 + Math.random() * 40);
+                waterData.push(50 + Math.random() * 40);
+            }
+            
+            let datasets = [];
+            
+            if (type === 'all') {
+                datasets = [
+                    {
+                        label: 'Temperature (°C)',
+                        data: tempData,
+                        borderColor: '#FF5252',
+                        backgroundColor: 'rgba(255, 82, 82, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Soil Moisture (%)',
+                        data: soilData,
+                        borderColor: '#795548',
+                        backgroundColor: 'rgba(121, 85, 72, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Water Level (%)',
+                        data: waterData,
+                        borderColor: '#00BCD4',
+                        backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ];
+            } else if (type === 'temp') {
+                datasets = [{
+                    label: 'Temperature (°C)',
+                    data: tempData,
+                    borderColor: '#FF5252',
+                    backgroundColor: 'rgba(255, 82, 82, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }];
+            } else if (type === 'moisture') {
+                datasets = [
+                    {
+                        label: 'Soil Moisture (%)',
+                        data: soilData,
+                        borderColor: '#795548',
+                        backgroundColor: 'rgba(121, 85, 72, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    },
+                    {
+                        label: 'Humidity (%)',
+                        data: humidityData,
+                        borderColor: '#2196F3',
+                        backgroundColor: 'rgba(33, 150, 243, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true
+                    }
+                ];
+            } else if (type === 'water') {
+                datasets = [{
+                    label: 'Water Level (%)',
+                    data: waterData,
+                    borderColor: '#00BCD4',
+                    backgroundColor: 'rgba(0, 188, 212, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }];
+            }
+            
+            sensorChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Sensor Data - Last 30 Days`,
+                            font: {
+                                size: 16
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // ==================== DATA EXPORT ====================
+        function exportData() {
+            const data = [];
+            const headers = ['Date', 'Time', 'Temperature (°C)', 'Humidity (%)', 
+                           'Soil Moisture (%)', 'Water Level (%)', 'Sunlight (lux)', 'pH Level'];
+            
+            data.push(headers);
+            
+            const now = new Date();
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(now.getDate() - i);
+                
+                const row = [
+                    date.toLocaleDateString(),
+                    date.toLocaleTimeString(),
+                    (20 + Math.random() * 15).toFixed(1),
+                    Math.floor(50 + Math.random() * 30),
+                    Math.floor(40 + Math.random() * 40),
+                    Math.floor(50 + Math.random() * 40),
+                    Math.floor(5000 + Math.random() * 5000),
+                    (6.0 + Math.random() * 1.5).toFixed(1)
+                ];
+                
+                data.push(row);
+            }
+            
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Farm Data");
+            XLSX.writeFile(wb, `farm_data_${new Date().toISOString().split('T')[0]}.xlsx`);
+            
+            alert('Data exported successfully! File downloaded.');
+        }
+        
+        // ==================== MODAL CONTROLS ====================
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+        
+        // ==================== CROP ADVISOR ====================
+        function showCropAdvisor() {
+            const temp = parseFloat(document.getElementById('temp-value').textContent);
+            const soil = parseInt(document.getElementById('soil-value').textContent);
+            const humidity = parseInt(document.getElementById('humidity-value').textContent);
+            
+            let recommendedCrops = [];
+            let advice = '';
+            
+            if (temp >= 20 && temp <= 30 && soil >= 50) {
+                recommendedCrops = ['Tomato', 'Capsicum', 'Okra', 'Brinjal'];
+                advice = 'Perfect conditions for these warm-season crops.';
+            } else if (temp > 30) {
+                recommendedCrops = ['Cotton', 'Sorghum', 'Pearl Millet', 'Groundnut'];
+                advice = 'Heat-tolerant crops recommended. Ensure adequate irrigation.';
+            } else if (soil < 50) {
+                recommendedCrops = ['Chickpea', 'Lentil', 'Pearl Millet', 'Soybean'];
+                advice = 'Drought-resistant crops recommended. Consider irrigation if possible.';
+            } else {
+                recommendedCrops = ['Wheat', 'Barley', 'Mustard', 'Potato'];
+                advice = 'Good for cool-season crops.';
+            }
+            
+            alert(`Crop Recommendation:\n\nRecommended Crops: ${recommendedCrops.join(', ')}\n\nCurrent Conditions:\n• Temperature: ${temp}°C\n• Soil Moisture: ${soil}%\n• Humidity: ${humidity}%\n\nAdvice: ${advice}\n\nProfit Potential: ₹40,000-60,000 per acre`);
+        }
+        
+        // ==================== WEATHER FORECAST ====================
+        function showWeatherForecast() {
+            if (window.weatherAPI) {
+                // Scroll to weather widget
+                document.getElementById('weather-widget').scrollIntoView({ behavior: 'smooth' });
+                window.weatherAPI.updateWeather();
+            } else {
+                alert('Weather Forecast:\n\nToday: Sunny, 28-34°C\nTomorrow: Partly cloudy, 27-33°C\nHumidity: 60-75%\nWind: 10-15 km/h\n\nFarming Advice: Good conditions for irrigation.');
+            }
+        }
+        
+        // ==================== INITIALIZATION ====================
+        let enhancedVoiceControl = null;
+        let weatherAPI = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize sensor data
+            updateSensorData();
+            
+            // Initialize enhanced voice control
+            enhancedVoiceControl = new EnhancedVoiceControl();
+            
+            // Initialize weather API
+            weatherAPI = new WeatherAPI();
+            window.weatherAPI = weatherAPI;
+            
+            // Set up modal event listeners
+            document.getElementById('voice-btn').addEventListener('click', () => openModal('voice-modal'));
+            document.getElementById('voice-close').addEventListener('click', () => closeModal('voice-modal'));
+            
+            document.getElementById('assistant-btn').addEventListener('click', () => openModal('assistant-modal'));
+            document.getElementById('assistant-close').addEventListener('click', () => closeModal('assistant-modal'));
+            
+            document.getElementById('graph-btn').addEventListener('click', () => {
+                openModal('graph-modal');
+                initChart('all');
+            });
+            
+            document.getElementById('graph-close').addEventListener('click', () => closeModal('graph-modal'));
+            
+            document.getElementById('weather-api-btn').addEventListener('click', () => {
+                document.getElementById('weather-widget').scrollIntoView({ behavior: 'smooth' });
+                if (window.weatherAPI) {
+                    window.weatherAPI.updateWeather();
+                }
+            });
+            
+            // Reset voice button
+            document.getElementById('reset-voice-btn').addEventListener('click', () => {
+                if (enhancedVoiceControl) {
+                    enhancedVoiceControl.reset();
+                }
+            });
+            
+            // Chart control buttons
+            document.querySelectorAll('.chart-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    initChart(this.dataset.chart);
+                });
+            });
+            
+            // Export button
+            document.getElementById('export-btn').addEventListener('click', exportData);
+            
+            // Crop advisor button
+            document.getElementById('crop-btn').addEventListener('click', showCropAdvisor);
+            
+            // Weather button
+            document.getElementById('weather-btn').addEventListener('click', showWeatherForecast);
+            
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+            
+            // Close modals with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        closeModal(modal.id);
+                    });
+                }
+            });
+            
+            // Update sensor data every 10 seconds
+            setInterval(updateSensorData, 10000);
+            
+            // Make voice control available globally
+            window.voiceControl = enhancedVoiceControl;
+            
+            // Initialize chat assistant
+            const chatAssistant = {
+                chatMessages: document.getElementById('chat-messages'),
+                chatInput: document.getElementById('chat-input'),
+                chatSend: document.getElementById('chat-send'),
+                
+                init: function() {
+                    this.chatSend.addEventListener('click', () => this.handleInput());
+                    this.chatInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            this.handleInput();
+                        }
+                    });
+                },
+                
+                handleInput: function() {
+                    const userInput = this.chatInput.value.trim();
+                    if (!userInput) return;
+                    
+                    this.addMessage(userInput, true);
+                    this.chatInput.value = '';
+                    
+                    setTimeout(() => {
+                        this.processQuery(userInput.toLowerCase());
+                    }, 500);
+                },
+                
+                addMessage: function(text, isUser = false) {
+                    const message = document.createElement('div');
+                    message.className = `message ${isUser ? 'user-message' : 'assistant-message'}`;
+                    message.textContent = text;
+                    this.chatMessages.appendChild(message);
+                    this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                },
+                
+                processQuery: function(query) {
+                    const temp = document.getElementById('temp-value').textContent;
+                    const soil = document.getElementById('soil-value').textContent;
+                    
+                    let response = '';
+                    
+                    if (query.includes('temperature') || query.includes('temp')) {
+                        response = `Current field temperature is ${temp}°C. This is optimal for most crops.`;
+                    } 
+                    else if (query.includes('soil') || query.includes('moisture')) {
+                        response = `Soil moisture is ${soil}%. ${soil < 50 ? 'Consider irrigation soon.' : 'Moisture level is good.'}`;
+                    }
+                    else if (query.includes('crop') || query.includes('plant') || query.includes('grow')) {
+                        response = 'Based on current conditions, I recommend: Tomato, Capsicum, Okra, or Brinjal. These thrive in current temperature and moisture.';
+                    }
+                    else if (query.includes('fertilizer') || query.includes('manure')) {
+                        response = 'For current soil, use NPK 19:19:19 (100kg/acre) or farmyard manure (5 tons/acre). Apply before next irrigation.';
+                    }
+                    else if (query.includes('pest') || query.includes('disease')) {
+                        response = 'Common pests: Aphids, Whiteflies. Treatment: Neem oil spray (5ml/liter) every 15 days.';
+                    }
+                    else if (query.includes('market') || query.includes('price')) {
+                        response = 'Current prices (per quintal): Wheat ₹2100, Rice ₹2800, Tomato ₹3500, Potato ₹1500. Check local mandi for updates.';
+                    }
+                    else if (query.includes('weather') || query.includes('rain')) {
+                        response = 'Weather forecast: Clear skies today. 20% chance of rain tomorrow. Temperature: 26-34°C. Wind: 10-15 km/h.';
+                    }
+                    else if (query.includes('scheme') || query.includes('government')) {
+                        response = 'Available schemes: PM-KISAN (₹6000/year), Soil Health Card, Crop Insurance. Contact local KVK for details.';
+                    }
+                    else if (query.includes('hello') || query.includes('hi') || query.includes('namaste')) {
+                        response = 'Namaste! I\'m your farming assistant. How can I help you today?';
+                    }
+                    else if (query.includes('thank')) {
+                        response = 'You\'re welcome! Happy farming!';
+                    }
+                    else {
+                        response = 'I can help with: Crop advice, Weather info, Pest control, Market prices, Government schemes. What would you like to know?';
+                    }
+                    
+                    this.addMessage(response);
+                }
+            };
+            
+            chatAssistant.init();
+        });
+    </script>
+</body>
+</html>
